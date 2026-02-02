@@ -21,13 +21,16 @@ import {
     FaSave,
     FaThumbsUp,
     FaThumbsDown,
-    FaRedo
+    FaRedo,
+    FaTools,
+    FaLeaf,
+    FaChartBar
 } from "react-icons/fa";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Textarea, Label, Badge, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter, RadioGroup, RadioGroupItem, ChipSelect } from "../components/ui";
 import { getRajeshHouseById, updateRajeshHouse, managerSubmitRajeshHouse, getLastSubmittedRajeshHouse } from "../services/rajeshHouseService";
 import { showLoader, hideLoader } from "../redux/slices/loaderSlice";
 import { useNotification } from "../context/NotificationContext";
-import { uploadPropertyImages, uploadLocationImages, uploadDocuments } from "../services/imageService";
+import { uploadPropertyImages, uploadLocationImages, uploadDocuments, uploadAreaImages } from "../services/imageService";
 import api, { invalidateCache } from "../services/axios";
 import { getCustomOptions } from "../services/customOptionsService";
 import ClientInfoPanel from "../components/ClientInfoPanel";
@@ -746,40 +749,13 @@ const RajeshHouseEditForm = ({ user, onLogin }) => {
             }));
         }
 
-        // Restore area images from database - NORMALIZE STRUCTURE
+        // Restore area images from database (same as rajeshFlat.jsx)
         if (data.areaImages && typeof data.areaImages === 'object' && Object.keys(data.areaImages).length > 0) {
             ('[rajeshHouse.jsx] Restoring area images:', Object.keys(data.areaImages));
-            // Normalize area images to ensure they have proper structure
-            const normalizedAreaImages = {};
-            Object.keys(data.areaImages).forEach(area => {
-                if (Array.isArray(data.areaImages[area])) {
-                    normalizedAreaImages[area] = data.areaImages[area].map(img => {
-                        let imageUrl = '';
-                        if (img.url) {
-                            imageUrl = img.url;
-                        } else if (img.preview) {
-                            imageUrl = img.preview;
-                        } else if (img.path) {
-                            const fileName = img.path.split('\\').pop() || img.path.split('/').pop();
-                            imageUrl = `/api/uploads/${fileName}`;
-                        } else if (img.fileName) {
-                            imageUrl = `/api/uploads/${img.fileName}`;
-                        }
-                        return {
-                            preview: imageUrl,
-                            url: imageUrl,
-                            fileName: img.fileName || img.name || `Image`,
-                            size: img.size || 0,
-                            file: img.file || null
-                        };
-                    });
-                }
-            });
             setFormData(prev => ({
                 ...prev,
-                areaImages: normalizedAreaImages
+                areaImages: data.areaImages
             }));
-            ('[rajeshHouse.jsx] Area images restored:', normalizedAreaImages);
         }
 
         // Restore bank image from database
@@ -1774,11 +1750,18 @@ const RajeshHouseEditForm = ({ user, onLogin }) => {
                                                 const filesToUpload = images.filter(img => img && img.file);
                                                 const previousImages = images.filter(img => img && !img.file);
 
-                                                areaImagesObj[area] = previousImages.map(img => ({
-                                                    fileName: img.fileName || img.name || 'Image',
-                                                    size: img.size || 0,
-                                                    url: img.url || img.preview
-                                                }));
+                                                areaImagesObj[area] = previousImages.map(img => {
+                                                    // Exclude blob URLs - use url first, then preview if not blob
+                                                    const finalUrl = (img.url && !img.url.startsWith('blob:'))
+                                                        ? img.url
+                                                        : (img.preview && !img.preview.startsWith('blob:') ? img.preview : '');
+
+                                                    return {
+                                                        fileName: img.fileName || img.name || 'Image',
+                                                        size: img.size || 0,
+                                                        url: finalUrl
+                                                    };
+                                                });
 
                                                 if (filesToUpload.length > 0) {
                                                     areaImagesToUpload[area] = filesToUpload;
@@ -2007,8 +1990,8 @@ const RajeshHouseEditForm = ({ user, onLogin }) => {
                 lastUpdatedByRole: role
             };
 
-            // Handle image uploads - parallel (including supporting images and bank image)
-            const [uploadedPropertyImages, uploadedLocationImages, uploadedSupportingImages, uploadedBankImage] = await Promise.all([
+            // Handle image uploads - parallel (including supporting images, area images, and bank image)
+            const [uploadedPropertyImages, uploadedLocationImages, uploadedSupportingImages, uploadedAreaImages, uploadedBankImage] = await Promise.all([
                 (async () => {
                     const newPropertyImages = imagePreviews.filter(p => p && p.file);
                     if (newPropertyImages.length > 0) {
@@ -2030,6 +2013,13 @@ const RajeshHouseEditForm = ({ user, onLogin }) => {
                         return await uploadPropertyImages(newSupportingImages, valuation.uniqueId);
                     }
                     return [];
+                })(),
+                (async () => {
+                    // Handle area images - upload using uploadAreaImages
+                    if (formData.areaImages && Object.keys(formData.areaImages).length > 0) {
+                        return await uploadAreaImages(formData.areaImages, valuation.uniqueId);
+                    }
+                    return {};
                 })(),
                 (async () => {
                     // Handle bank image upload
@@ -2076,16 +2066,21 @@ const RajeshHouseEditForm = ({ user, onLogin }) => {
                 url: img.url
             }))];
 
-            // Handle area images - preserve them in payload
-            if (formData.areaImages && typeof formData.areaImages === 'object') {
+            // Handle area images - combine uploaded with existing ones
+            if (uploadedAreaImages && Object.keys(uploadedAreaImages).length > 0) {
+                payload.areaImages = uploadedAreaImages;
+            } else if (formData.areaImages && typeof formData.areaImages === 'object') {
+                // If no uploads, preserve existing area images (with proper URLs only, no blob URLs)
                 const areaImagesObj = {};
                 for (const [area, images] of Object.entries(formData.areaImages)) {
                     if (Array.isArray(images)) {
-                        areaImagesObj[area] = images.map(img => ({
-                            fileName: img.fileName || img.name || 'Image',
-                            size: img.size || 0,
-                            url: img.url || img.preview
-                        }));
+                        areaImagesObj[area] = images
+                            .filter(img => img && !img.file)  // Only keep saved images, not new uploads
+                            .map(img => ({
+                                fileName: img.fileName || img.name || 'Image',
+                                size: img.size || 0,
+                                url: img.url || img.preview || ''
+                            }));
                     }
                 }
                 payload.areaImages = areaImagesObj;

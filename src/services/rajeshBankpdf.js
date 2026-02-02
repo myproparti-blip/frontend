@@ -1753,7 +1753,7 @@ object-fit: contain;
         </div>
 
 <!-- PAGE 1: Account Information Table & Image Container -->
-<div style="padding: 5px 20px; width: 100%; box-sizing: border-box; page-break-after: always !important;">
+<div style="padding: 5px 40px; width: 100%; box-sizing: border-box; page-break-after: always !important;">
   <table style="width: 100%; border-collapse: collapse; margin: 0 0 10px 0; padding: 0; border: 1px solid #000 !important; box-sizing: border-box; table-layout: fixed;">
     ${getAccountInformationTableData(pdfData).map(row => createTableRow(row.label, row.value, '#ffffff', '#ffffff', '35%', '65%', '12pt')).join('')}
   </table>
@@ -1775,7 +1775,7 @@ object-fit: contain;
   <!-- PAGE 1 FOOTER -->
   
   <!-- PAGE 2 START - Page Break Forced -->
-  <div class="" style="page-break-before: always !important; clear: both; margin-top: 25px; margin-bottom: 0px; padding: 5px 20px; width: 100%; box-sizing: border-box; display: block;">
+  <div class="" style="page-break-before: always !important; clear: both; margin-top: 25px; margin-bottom: 0px; padding: 5px 40px; width: 100%; box-sizing: border-box; display: block;">
   
   <!-- PAGE 2: Summary Values Table - Dynamically Generated -->
           <p style="font-size: 15pt; font-weight: bold; text-align: center; margin: 5px 0 10px 0; color: #4472C4;">VALUED PROPERTY AT A GLANCE WITH VALUATION CERTIFICATE</p>
@@ -1809,10 +1809,8 @@ object-fit: contain;
      </td>
     </tr>
     </table>
-    <!-- END: valued-property-summary-section -->
-   <!-- PAGE 2 FOOTER -->
    <!-- PAGE 3 HEADER - ANNEXURE-II START -->
-  <div class="" style="page-break-before: always !important; clear: both; margin-top: 5px; margin-bottom: 0px; padding: 5px 20px; width: 100%; box-sizing: border-box; display: block;">
+  <div class="" style="page-break-before: always !important; clear: both; margin-top: 5px; margin-bottom: 0px; width: 100%; box-sizing: border-box; display: block;">
   <div style="text-align: center; margin-bottom: 3px;">
     ${(() => {
           const company = safeGet(pdfData, 'pdfDetails.valuationCompany', '');
@@ -2857,7 +2855,7 @@ object-fit: contain;
 </div>
 
   <!-- Section 15: Enclosures - DYNAMIC DATA BINDING -->
-  <div style="margin-top: 20px;   width: 100%;">
+  <div style="margin-top: 20px; width: 100%; padding: 0 11px; box-sizing: border-box;">
     <h3 style="font-size: 12pt; font-weight: bold; margin: 0 0 10px 0; padding-bottom: 5px; border-bottom: none;">15. Enclosures</h3>
     
     <table style="width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #000; font-size: 12pt;">
@@ -2875,7 +2873,7 @@ object-fit: contain;
 
   <!-- Custom Fields Section -->
   ${Array.isArray(pdfData.customFields) && pdfData.customFields.length > 0 ? `
-  <div style="margin-top: 15px; width: 100%;">
+  <div style="margin-top: 15px; width: 100%; padding: 0 11px; box-sizing: border-box;">
     <h3 style="font-size: 12pt; font-weight: bold; margin: 0 0 10px 0; padding-bottom: 5px; border-bottom: none;">Additional Custom Fields</h3>
     
     <table style="width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #000; font-size: 12pt;">
@@ -2980,7 +2978,7 @@ ${safeGet(pdfData, 'pdfDetails.marketValueOfProperty') ? formatCurrencyWithWords
 
 
   <!-- PAGE 18: PREAMBLE AND STANDARD OPERATING PROCEDURE -->
-  <div style="margin: 0; font-size: 12pt; line-height: 1.4; width: 100%; page-break-before: always; overflow: visible;">
+  <div style="margin: 0;  font-size: 12pt; line-height: 1.4; width: 100%; page-break-before: always; overflow: visible;">
   <p style="margin: 10px 0; font-weight: bold; page-break-after: avoid;">❖ PREAMBLE</p>
   
   <p style="margin: 8px 0; text-align: justify;">
@@ -3001,7 +2999,7 @@ ${safeGet(pdfData, 'pdfDetails.marketValueOfProperty') ? formatCurrencyWithWords
   
 
   <!-- PAGE BREAK BEFORE SOP -->
-  <div style="margin-top: 10px; font-size: 12pt; line-height: 1.5; width: 100%; page-break-before: always; padding: 0 20px; overflow: visible;">
+  <div style="margin-top: 10px; font-size: 12pt; line-height: 1.5; width: 100%; page-break-before: always; overflow: visible;">
     <p style="margin: 12px 0 10px 0; font-weight: bold; font-size: 13pt;">❖ Standard Operating Procedure (SOP)</p>
     <p style="margin: 6px 0; font-weight: normal;"><strong>1.</strong> Receive a valuation request from the bank.</p>
     <p style="margin: 6px 0; font-weight: normal;"><strong>2.</strong> Review the request thoroughly to understand the scope, purpose, and specific requirements of the valuation.</p>
@@ -3026,9 +3024,9 @@ ${safeGet(pdfData, 'pdfDetails.marketValueOfProperty') ? formatCurrencyWithWords
 
   <p style="margin: 8px 0; font-weight: bold; page-break-after: avoid;">Observations, Assumptions and Limiting Conditions</p>
   
-  <ul style="margin: 8px 0; padding-left: 20px;">
+  <ul style="margin: 8px 0;">
     <li style="margin: 6px 0; text-align: justify; page-break-after: avoid;">
-      The Indian Real Estate market is currently facing a transparency issue. It is highly fragmented and lacks authentic and reliable data on market transactions. The actual transaction value often differs from the value documented in official transactions. To accurately represent market trends, we conducted a market survey among sellers, brokers, developers, and other market participants. This survey is crucial to determine fair valuation in this subject area. Based on our verbal survey, we have gained insights into the real estate market in the subject area.
+      The Indian Real Estate market is currently facing a transparency issue. It is highly fragmented and lacks authentic and reliable data on market transactions. The actual transaction value often differs from the value documented in official transactions. To accurately represent market trends, we conducted a market survey among sellers, brokers, developers, and other market participants. This survey is crucial to determine fair valuation in this subject area. Based on our verbal survey, we have </br> </br> gained insights into the real estate market in the subject area.
     </li>
     <li style="margin: 6px 0; text-align: justify; page-break-after: avoid;">
       To conduct a proper valuation, we have made the assumption that the property in question possesses a title that is clear and marketable and that it is free from any legal or physical encumbrances, disputes, claims, or other statutory liabilities. Additionally, we have assumed that the property has received the necessary planning approvals and clearances from the local authorities and that it adheres to the local development control regulations.
@@ -3054,10 +3052,11 @@ ${safeGet(pdfData, 'pdfDetails.marketValueOfProperty') ? formatCurrencyWithWords
     <li style="margin: 5px 0; text-align: justify; page-break-after: avoid;">
       Please note that the valuation stated in this report is only applicable for the specific purposes mentioned herein. It is not intended for any other use and cannot be considered valid for any other purpose. The report should not be shared with any third party without our written permission. We cannot assume any responsibility for any third party who may receive or have access to this report, even if consent has been given.
     </li>
+    </br>
+    </br>
     <li style="margin: 2px 0; text-align: justify; page-break-after: avoid;">
       Having this report or a copy of it does not grant the privilege of publishing it. None of the contents in this report should be shared with third parties through advertising, public relations, news or any other communication medium without the written acceptance and authorization of VALUERS.
     </li>
-    <br>
     <li style="margin: 6px 0; text-align: justify; page-break-after: avoid;">
       To assess the condition and estimate the remaining economic lifespan of the item, we rely on visual observations and a thorough review of maintenance, performance, and service records. It's important to note that we have not conducted any structural design or stability studies, nor have we performed any physical tests to determine the item's structural integrity and strength.
     </li>
@@ -3080,7 +3079,7 @@ ${safeGet(pdfData, 'pdfDetails.marketValueOfProperty') ? formatCurrencyWithWords
 
   <p style="margin: 12px 0; font-weight: bold; page-break-after: avoid;">❖ Our standard terms and conditions of professional engagement govern this report. They are outlined below:</p>
 
-  <ol style="margin: 8px 0; padding-left: 20px;">
+  <ol style="margin: 8px 0; ">
     <li style="margin: 6px 0; text-align: justify; page-break-after: avoid;">
      1. Valuers will be liable for any issues or concerns related to the Valuation and/or other Services provided. This includes situations where the cause of action is in contract, tort (including negligence), statute, or any other form, however, the total amount of liability will not exceed the professional fees paid to VALUERS for this service.
     </li>
@@ -3128,7 +3127,7 @@ from the date of the report. Simply possessing the report will not fulfill its i
 
 
   <!-- RAJESH GANATRA INFO - CENTERED -->
-  <div style="margin: 60px 0 0 0; text-align: right;">
+  <div style="margin: 80px 0 0 30px; text-align: right; padding: 12mm;">
    <p style="margin: 8px 0 4px 0; font-weight: bold; font-size: 16pt; line-height: 1.2;">Rajesh Ganatra</p>
    <p style="margin: 2px 0; font-size: 12pt; line-height: 1.6;">Chartered Engineer (India), B.E. Civil, PMP (PMI USA)</p>
     <p style="margin: 2px 0; font-size: 12pt; line-height: 1.6;">Fellow Institute Of Valuer (Delhi), M.I.E.,</p>
@@ -3143,7 +3142,7 @@ from the date of the report. Simply possessing the report will not fulfill its i
 </div>
   <!-- PAGE 22: DECLARATION-CUM-UNDERTAKING (ANNEXURE-IV) -->
 <div style="background: white; padding: 12mm; width: 100%; box-sizing: border-box; page-break-before: always; overflow: visible;">
-<div style="font-size: 12pt; line-height: 1.4; margin-top: 20px; margin-left: 0; margin-right: 0; width: 100%; overflow: visible;">
+<div style="font-size: 12pt; line-height: 1.4; margin-top: 430px; margin-left: 0; margin-right: 0; width: 100%; overflow: visible;">
   <div style="text-align: center; margin-bottom: 25px;">
     <p style="margin: 0; font-weight: bold; font-size: 12pt;">ANNEXURE – IV</p>
     <p style="margin: 8px 0 0 0; font-weight: bold; font-size: 12pt;">DECLARATION- CUM- UNDERTAKING</p>
@@ -4700,25 +4699,28 @@ export async function generateRecordPDFOffline(record) {
                   pdf.addPage();
                   pageNumber++;
                   
-                  // Add heading on first page
-                  pdf.setFontSize(14);
-                  pdf.setFont(undefined, 'bold');
-                  pdf.text('PROPERTY IMAGES', 105, 15, { align: 'center' });
-                  
                   // Grid layout: 3 columns x 4 rows with FIXED sizes
                    const gridCols = 3;
                    const gridRows = 4;
-                   const topMargin = 25; // Space for heading
-                   const bottomMargin = 10;
+                   const topMargin = 40; // 40px header space
+                   const bottomMargin = 40; // 40px footer space
                    const cellSpacing = 2; // Spacing between cells
                    const cellWidth = 55; // Fixed cell width (mm)
                    const imageHeight = 45; // Fixed image height (mm)
                    const labelHeight = 6; // Fixed label height (mm)
                    
+                  // Add heading on first page
+                  pdf.setFontSize(14);
+                  pdf.setFont(undefined, 'bold');
+                  pdf.text('PROPERTY IMAGES', 105, topMargin + 5, { align: 'center' });
+                   
                    // Calculate grid width and center it on page
                    const gridWidth = gridCols * cellWidth + (gridCols - 1) * cellSpacing;
                    const pageWidth = 210; // A4 width in mm
                    const centerMargin = (pageWidth - gridWidth) / 2; // Center the grid horizontally
+                   
+                   // Start images below heading
+                   const imageStartMargin = topMargin + 15; // Heading (5) + spacing (10)
                   
                   for (let i = 0; i < gridImages.length; i++) {
                       const img = gridImages[i];
@@ -4726,7 +4728,7 @@ export async function generateRecordPDFOffline(record) {
                       const col = i % gridCols;
                       
                       const x = centerMargin + col * (cellWidth + cellSpacing);
-                      const y = topMargin + row * (imageHeight + labelHeight + cellSpacing);
+                      const y = imageStartMargin + row * (imageHeight + labelHeight + cellSpacing);
                       
                       try {
                           const canvas = await loadImageToCanvas(img.src);
@@ -4768,8 +4770,8 @@ export async function generateRecordPDFOffline(record) {
                       // Grid layout: 3 columns x 4 rows with FIXED sizes
                       const gridCols = 3;
                       const gridRows = 4;
-                      const topMargin = 20; // No heading for continuation pages
-                      const bottomMargin = 10;
+                      const topMargin = 40; // 40px header space
+                      const bottomMargin = 40; // 40px footer space
                       const cellSpacing = 2; // Spacing between cells
                       const cellWidth = 55; // Fixed cell width (mm)
                       const imageHeight = 45; // Fixed image height (mm)
@@ -4827,27 +4829,29 @@ export async function generateRecordPDFOffline(record) {
                       pdf.addPage();
                       pageNumber++;
                       
+                      // Add image with proper scaling (increased width, reduced height, centered)
+                       const pageMargin = 5; // Reduced margin to increase image width
+                       const topMargin = 40; // 40px header space
+                       const bottomMargin = 40; // 40px footer space
+                       const headingSpaceY = i === 0 ? 15 : 0; // Space for heading (only on first page)
+                       
                       // Add heading on first page only
                       if (i === 0) {
                           pdf.setFontSize(14);
                           pdf.setFont(undefined, 'bold');
-                          pdf.text('LOCATION IMAGES', 105, 15, { align: 'center' });
+                          pdf.text('LOCATION IMAGES', 105, topMargin + 5, { align: 'center' });
                       }
-                      
-                      // Add image with proper scaling (increased width, reduced height, centered)
-                       const pageMargin = 5; // Reduced margin to increase image width
-                       const topMargin = i === 0 ? 25 : 20; // Extra space for heading on first page
-                       const bottomMargin = 20;
                        const availableWidth = imgWidth - (pageMargin * 1); // Increased width: 210 - 5 = 205mm
                       const maxImageHeight = 180; // Limit max height to reduce image size
-                      const availableHeight = Math.min(pageHeight - topMargin - bottomMargin, maxImageHeight);
+                      const availableHeight = Math.min(pageHeight - topMargin - bottomMargin - headingSpaceY, maxImageHeight);
                       
                       // Calculate actual image dimensions after scaling
                       const imageDimensions = calculateImageDimensions(canvas, availableWidth, availableHeight);
                       // Center the image horizontally based on actual rendered width
                       const centerX = (imgWidth - imageDimensions.width) / 2;
                       
-                      const imageSize = addImageToPDF(pdf, canvas, centerX, topMargin, availableWidth, availableHeight);
+                      const imageStartY = topMargin + headingSpaceY;
+                      const imageSize = addImageToPDF(pdf, canvas, centerX, imageStartY, availableWidth, availableHeight);
                       
                       // Add label below image
                       pdf.setFontSize(10);
@@ -4879,27 +4883,29 @@ export async function generateRecordPDFOffline(record) {
                       pdf.addPage();
                       pageNumber++;
                       
+                      // Add image with proper scaling (increased width, reduced height, centered)
+                      const pageMargin = 5; // Reduced margin to increase image width
+                      const topMargin = 40; // 40px header space
+                      const bottomMargin = 40; // 40px footer space
+                      const headingSpaceY = i === 0 ? 15 : 0; // Space for heading (only on first page)
+                      
                       // Add heading on first page only
                       if (i === 0) {
                           pdf.setFontSize(14);
                           pdf.setFont(undefined, 'bold');
-                          pdf.text('SUPPORTING IMAGES', 105, 15, { align: 'center' });
+                          pdf.text('SUPPORTING IMAGES', 105, topMargin + 5, { align: 'center' });
                       }
-                      
-                      // Add image with proper scaling (increased width, reduced height, centered)
-                      const pageMargin = 5; // Reduced margin to increase image width
-                      const topMargin = i === 0 ? 25 : 20; // Extra space for heading on first page
-                      const bottomMargin = 20;
                       const availableWidth = imgWidth - (pageMargin * 2); // Increased width: 210 - 10 = 200mm
                       const maxImageHeight = 180; // Limit max height to reduce image size
-                      const availableHeight = Math.min(pageHeight - topMargin - bottomMargin, maxImageHeight);
+                      const availableHeight = Math.min(pageHeight - topMargin - bottomMargin - headingSpaceY, maxImageHeight);
                       
                       // Calculate actual image dimensions after scaling
                       const imageDimensions = calculateImageDimensions(canvas, availableWidth, availableHeight);
                       // Center the image horizontally
                       const centerX = (imgWidth - imageDimensions.width) / 2;
                       
-                      const imageSize = addImageToPDF(pdf, canvas, centerX, topMargin, availableWidth, availableHeight);
+                      const imageStartY = topMargin + headingSpaceY;
+                      const imageSize = addImageToPDF(pdf, canvas, centerX, imageStartY, availableWidth, availableHeight);
                       
                       // Add label below image
                       pdf.setFontSize(10);

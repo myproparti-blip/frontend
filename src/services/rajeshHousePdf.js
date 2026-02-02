@@ -3569,7 +3569,7 @@ export function generateValuationReportHTML(data = {}) {
                    </table>
 <div></div>
                   <!-- Construction Cost Analysis Table -->
-                  <table class="form-table" style="margin-top: 15px; width: 100%; border-collapse: collapse;">
+                  <table class="form-table" style="margin-top: 10px; width: 100%; border-collapse: collapse;">
                   <tbody>
                         <p><b>Part B: Construction Cost Analysis – as per Actual Measurement --- Details always change according to property</b></p>
                  
@@ -4366,7 +4366,7 @@ export function generateValuationReportHTML(data = {}) {
             <strong>b.</strong> I will not undertake valuation of any assets in which I have a direct or indirect interest or become so interested at any time during a period of three years prior to my appointment as valuer or three years after the valuation of assets was conducted by me.
         </p>
         <p style="margin: 8px 0 8px 0; font-size: 11pt; text-align: justify;">
-            <strong>c.</strong> The information furnished in my valuation report dated <strong>${formatDate(safeGet(pdfData, 'dateOfInspection'))}</strong> is true and correct to the best of my knowledge and belief and I have made an impartial and true valuation of the property.
+            <strong>c.</strong> The information furnished in my valuation report dated <strong>${formatDate(safeGet(pdfData, 'dateOfValuation') || safeGet(pdfData, 'valuationMadeDate'))}</strong> is true and correct to the best of my knowledge and belief and I have made an impartial and true valuation of the property.
         </p>
         <p style="margin: 8px 0 8px 0; font-size: 11pt; text-align: justify;">
             <strong>d.</strong> I have personally inspected the property on <strong>${formatDate(safeGet(pdfData, 'dateOfInspection'))}</strong>. The work is not sub-contracted to any other valuer and carried out by myself.
@@ -4469,7 +4469,7 @@ export function generateValuationReportHTML(data = {}) {
             <tr>
                 <td style="border: 1px solid #333; padding: 10px 12px; text-align: center; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word; word-break: break-word;">5</td>
                 <td style="border: 1px solid #333; padding: 10px 12px; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word; word-break: break-word;">date of appointment, valuation date and date of report;</td>
-                <td style="border: 1px solid #333; padding: 10px 12px; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word; word-break: break-word;">Date of Report: ${formatDate(safeGet(pdfData, 'dateOfReport'))}<br/>Date of Visit: ${formatDate(safeGet(pdfData, 'dateOfInspection'))}</td>
+                <td style="border: 1px solid #333; padding: 10px 12px; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word; word-break: break-word;">Date of Report: ${formatDate(safeGet(pdfData, 'dateOfValuation') || safeGet(pdfData, 'valuationMadeDate'))}<br/>Date of Visit: ${formatDate(safeGet(pdfData, 'dateOfInspection'))}</td>
             </tr>
             <tr>
                 <td style="border: 1px solid #333; padding: 10px 12px; text-align: center; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word; word-break: break-word;">6</td>
@@ -4576,8 +4576,8 @@ export function generateValuationReportHTML(data = {}) {
                     </ol>
                     
                     <h4 style="margin: 8px 0 6px 0; font-size: 11pt; font-weight: bold;">Gifts and Hospitality</h4>
-                    <ol start="25" style="margin: 0 0 5px 25px; padding: 0; font-size: 10.5pt; line-height: 1.4;">
-                      <li style="margin: 4px 0;">A valuer or his/its relative shall not accept gifts or hospitality which undermines or affects his independence as a valuer.<br/><span style="font-style: italic; font-size: 9.5pt;"><strong>Explanation:</strong> For the purposes of this code the term 'relative' shall have the same meaning as defined in clause (77) of Section 2 of the Companies Act, 2013 (18 of 2013).</span></li>
+                    <ol start="25" style="margin: 0 0 5px 25px; padding: 0; font-size: 10.5pt; line-height: 1.6;">
+                      <li style="margin: 4px 0;">A valuer or his/its relative shall not accept gifts or hospitality which undermines or affects his independence as a <span style="font-style: italic; font-size: 9.5pt;"> valuer.</span><br/><span style="font-style: italic; font-size: 9.5pt;"><strong>Explanation:</strong> For the purposes of this code the term 'relative' shall have the same meaning as defined in clause (77) of Section 2 of the Companies Act, 2013 (18 of 2013).</span></li>
                       <li style="margin: 4px 0;">A valuer shall not offer gifts or hospitality or a financial or any other advantage to a public servant or any other person with a view to obtain or retain work for himself/ itself, or to obtain or retain an advantage in the conduct of profession for himself/ itself.</li>
                     </ol>
                     

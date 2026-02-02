@@ -3848,16 +3848,19 @@ export async function generateRecordPDFOffline(record) {
                     pdf.addPage();
                     pageNumber++;
 
-                    // Add heading on first page
-                    pdf.setFontSize(14);
-                    pdf.setFont(undefined, 'bold');
-                    pdf.text('PROPERTY IMAGES', 105, 15, { align: 'center' });
-
                     // Grid layout: 3 columns x 4 rows with FIXED sizes
                     const gridCols = 3;
                     const gridRows = 4;
-                    const topMargin = 25; // Space for heading
-                    const bottomMargin = 10;
+                    const topMargin = 40; // 40px header space
+                    const bottomMargin = 40; // 40px footer space
+
+                    // Add heading on first page
+                    pdf.setFontSize(14);
+                    pdf.setFont(undefined, 'bold');
+                    pdf.text('PROPERTY IMAGES', 105, topMargin + 5, { align: 'center' });
+                    
+                    // Start images below heading
+                    const imageStartMargin = topMargin + 15; // Heading (5) + spacing (10)
                     const cellSpacing = 2; // Spacing between cells
                     const cellWidth = 55; // Fixed cell width (mm)
                     const imageHeight = 45; // Fixed image height (mm)
@@ -3874,7 +3877,7 @@ export async function generateRecordPDFOffline(record) {
                         const col = i % gridCols;
 
                         const x = centerMargin + col * (cellWidth + cellSpacing);
-                        const y = topMargin + row * (imageHeight + labelHeight + cellSpacing);
+                        const y = imageStartMargin + row * (imageHeight + labelHeight + cellSpacing);
 
                         try {
                             const canvas = await loadImageToCanvas(img.src);
@@ -3916,8 +3919,8 @@ export async function generateRecordPDFOffline(record) {
                         // Grid layout: 3 columns x 4 rows with FIXED sizes
                         const gridCols = 3;
                         const gridRows = 4;
-                        const topMargin = 20; // No heading for continuation pages
-                        const bottomMargin = 10;
+                        const topMargin = 40; // 40px header space
+                        const bottomMargin = 40; // 40px footer space
                         const cellSpacing = 2; // Spacing between cells
                         const cellWidth = 55; // Fixed cell width (mm)
                         const imageHeight = 45; // Fixed image height (mm)
@@ -3975,27 +3978,30 @@ export async function generateRecordPDFOffline(record) {
                         pdf.addPage();
                         pageNumber++;
 
+                        // Add image with proper scaling (increased width, reduced height, centered)
+                        const pageMargin = 5; // Reduced margin to increase image width
+                        const topMargin = 40; // 40px header space
+                        const bottomMargin = 40; // 40px footer space
+                        const headingSpaceY = i === 0 ? 15 : 0; // Space for heading (only on first page)
+                        
                         // Add heading on first page only
                         if (i === 0) {
                             pdf.setFontSize(14);
                             pdf.setFont(undefined, 'bold');
-                            pdf.text('LOCATION IMAGES', 105, 15, { align: 'center' });
+                            pdf.text('LOCATION IMAGES', 105, topMargin + 5, { align: 'center' });
                         }
 
-                        // Add image with proper scaling (increased width, reduced height, centered)
-                        const pageMargin = 5; // Reduced margin to increase image width
-                        const topMargin = i === 0 ? 25 : 20; // Extra space for heading on first page
-                        const bottomMargin = 20;
                         const availableWidth = imgWidth - (pageMargin * 1); // Increased width: 210 - 5 = 205mm
                         const maxImageHeight = 180; // Limit max height to reduce image size
-                        const availableHeight = Math.min(pageHeight - topMargin - bottomMargin, maxImageHeight);
+                        const availableHeight = Math.min(pageHeight - topMargin - bottomMargin - headingSpaceY, maxImageHeight);
 
                         // Calculate actual image dimensions after scaling
                         const imageDimensions = calculateImageDimensions(canvas, availableWidth, availableHeight);
                         // Center the image horizontally based on actual rendered width
                         const centerX = (imgWidth - imageDimensions.width) / 2;
 
-                        const imageSize = addImageToPDF(pdf, canvas, centerX, topMargin, availableWidth, availableHeight);
+                        const imageStartY = topMargin + headingSpaceY;
+                        const imageSize = addImageToPDF(pdf, canvas, centerX, imageStartY, availableWidth, availableHeight);
 
                         // Add label below image
                         pdf.setFontSize(10);
@@ -4027,27 +4033,30 @@ export async function generateRecordPDFOffline(record) {
                         pdf.addPage();
                         pageNumber++;
 
+                        // Add image with proper scaling (increased width, reduced height, centered)
+                        const pageMargin = 5; // Reduced margin to increase image width
+                        const topMargin = 40; // 40px header space
+                        const bottomMargin = 40; // 40px footer space
+                        const headingSpaceY = i === 0 ? 15 : 0; // Space for heading (only on first page)
+                        
                         // Add heading on first page only
                         if (i === 0) {
                             pdf.setFontSize(14);
                             pdf.setFont(undefined, 'bold');
-                            pdf.text('SUPPORTING IMAGES', 105, 15, { align: 'center' });
+                            pdf.text('SUPPORTING IMAGES', 105, topMargin + 5, { align: 'center' });
                         }
 
-                        // Add image with proper scaling (increased width, reduced height, centered)
-                        const pageMargin = 5; // Reduced margin to increase image width
-                        const topMargin = i === 0 ? 25 : 20; // Extra space for heading on first page
-                        const bottomMargin = 20;
                         const availableWidth = imgWidth - (pageMargin * 2); // Increased width: 210 - 10 = 200mm
                         const maxImageHeight = 180; // Limit max height to reduce image size
-                        const availableHeight = Math.min(pageHeight - topMargin - bottomMargin, maxImageHeight);
+                        const availableHeight = Math.min(pageHeight - topMargin - bottomMargin - headingSpaceY, maxImageHeight);
 
                         // Calculate actual image dimensions after scaling
                         const imageDimensions = calculateImageDimensions(canvas, availableWidth, availableHeight);
                         // Center the image horizontally
                         const centerX = (imgWidth - imageDimensions.width) / 2;
 
-                        const imageSize = addImageToPDF(pdf, canvas, centerX, topMargin, availableWidth, availableHeight);
+                        const imageStartY = topMargin + headingSpaceY;
+                        const imageSize = addImageToPDF(pdf, canvas, centerX, imageStartY, availableWidth, availableHeight);
 
                         // Add label below image
                         pdf.setFontSize(10);

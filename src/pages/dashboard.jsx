@@ -5,8 +5,8 @@ import { FaSignOutAlt, FaPlus, FaDownload, FaSyncAlt, FaEye, FaSort, FaChartBar,
 import { useDispatch, useSelector } from "react-redux";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Badge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "../components/ui";
 
-import { getAllRajeshHouse, requestReworkRajeshHouse, deleteMultipleRajeshHouse } from "../services/rajeshHouseService";
-import { getAllRajeshBank, requestReworkRajeshBank, deleteMultipleRajeshBank } from "../services/rajeshBankService";
+import { getAllRajeshHouse, getRajeshHouseById, requestReworkRajeshHouse, deleteMultipleRajeshHouse } from "../services/rajeshHouseService";
+import { getAllRajeshBank, getRajeshBankById, requestReworkRajeshBank, deleteMultipleRajeshBank } from "../services/rajeshBankService";
 import {
     createRajeshFlat,
     getAllRajeshFlat,
@@ -18,7 +18,7 @@ import {
     deleteMultipleRajeshFlat,
     invalidateCache as invalidateRajeshFlatCache
 } from "../services/rajeshFlatService";
-import { getAllRajeshRowHouse, requestReworkRajeshRowHouse, deleteMultipleRajeshRowHouse } from "../services/rajeshRowHouseService";
+import { getAllRajeshRowHouse, getRajeshRowHouseById, requestReworkRajeshRowHouse, deleteMultipleRajeshRowHouse } from "../services/rajeshRowHouseService";
 import { logoutUser } from "../services/auth";
 import { showLoader, hideLoader } from "../redux/slices/loaderSlice";
 import { setCurrentPage, setTotalItems } from "../redux/slices/paginationSlice";
@@ -628,43 +628,69 @@ const DashboardPage = ({ user, onLogout, onLogin }) => {
         try {
             dispatch(showLoader("Generating PDF..."));
 
+            // CRITICAL FIX: Always fetch fresh data from database before PDF generation
+            // to ensure the PDF contains the latest filled-in data, not stale cache
+            let freshRecord = record;
+            const user = localStorage.getItem("user");
+            const userData = user ? JSON.parse(user) : {};
+            const username = userData.username;
+            const userRole = userData.role;
+            const clientId = userData.clientId;
+
+            try {
+                // Fetch fresh data based on form type
+                if (record?.selectedForm === 'rajeshbank') {
+                    freshRecord = await getRajeshBankById(record.uniqueId || record._id, username, userRole, clientId);
+                } else if (record?.selectedForm === 'rajeshhouse') {
+                    freshRecord = await getRajeshHouseById(record.uniqueId || record._id, username, userRole, clientId);
+                } else if (record?.selectedForm === 'rajeshflat') {
+                    freshRecord = await getRajeshFlatById(record.uniqueId || record._id, username, userRole, clientId);
+                } else if (record?.selectedForm === 'rajeshrowhouse') {
+                    freshRecord = await getRajeshRowHouseById(record.uniqueId || record._id, username, userRole, clientId);
+                }
+                console.log("✅ Fresh data fetched for PDF generation");
+            } catch (fetchError) {
+                console.warn("⚠️ Could not fetch fresh data, using record from table:", fetchError.message);
+                // Fall back to the record from table if fetch fails
+            }
+
             // Determine which PDF service to use based on selectedForm
-            if (record?.selectedForm === 'bomFlat') {
+            if (freshRecord?.selectedForm === 'bomFlat') {
                 const { generateRecordPDF } = await import("../services/bomFlatPdf.js");
-                await generateRecordPDF(record);
-            } else if (record?.selectedForm === 'rajeshbank') {
+                await generateRecordPDF(freshRecord);
+            } else if (freshRecord?.selectedForm === 'rajeshbank') {
                 // Use Rajesh Bank PDF service
                 const { generateRecordPDF } = await import("../services/rajeshBankpdf.js");
-                await generateRecordPDF(record);
-            } else if (record?.selectedForm === 'rajeshflat') {
+                await generateRecordPDF(freshRecord);
+            } else if (freshRecord?.selectedForm === 'rajeshflat') {
                 // Use Rajesh Flat PDF service for rajeshflat
                 const { generateFlatRajesh } = await import("../services/rajeshFlatPdf.js");
-                await generateFlatRajesh(record);
-            } else if (record?.selectedForm === 'rajeshrowhouse') {
+                await generateFlatRajesh(freshRecord);
+            } else if (freshRecord?.selectedForm === 'rajeshrowhouse') {
                 // Use Row House PDF service for rajeshrowhouse
                 const { generateRecordPDF } = await import("../services/rowHousePdf.js");
-                await generateRecordPDF(record);
-            } else if (record?.selectedForm === 'rajeshhouse') {
+                await generateRecordPDF(freshRecord);
+            } else if (freshRecord?.selectedForm === 'rajeshhouse') {
                 // Use Rajesh House PDF service for rajeshhouse
                 const { generateRecordPDF } = await import("../services/rajeshHousePdf.js");
-                await generateRecordPDF(record);
+                await generateRecordPDF(freshRecord);
             } else {
                 // Default to UBI Shop for ubiShop, ubiApf, or undefined
                 const { generateRecordPDF } = await import("../services/ubiShopPdf.js");
-                await generateRecordPDF(record);
+                await generateRecordPDF(freshRecord);
             }
 
             showSuccess("PDF downloaded successfully!");
 
             // Special handling for rajeshbank - auto approve after download
-            if (record?.selectedForm === "rajeshbank") {
+            if (freshRecord?.selectedForm === "rajeshbank") {
                 try {
                     const { managerSubmitRajeshBank } = await import("../services/rajeshBankService.js");
                     const user = localStorage.getItem("user");
                     const userData = user ? JSON.parse(user) : {};
 
                     await managerSubmitRajeshBank(
-                        record.uniqueId,
+                        freshRecord.uniqueId,
                         "approved",
                         "Auto-approved after PDF download",
                         userData.username || "system",
@@ -692,26 +718,52 @@ const DashboardPage = ({ user, onLogout, onLogin }) => {
         try {
             dispatch(showLoader("Generating Word document..."));
 
+            // CRITICAL FIX: Always fetch fresh data from database before DOCX generation
+            // to ensure the document contains the latest filled-in data, not stale cache
+            let freshRecord = record;
+            const user = localStorage.getItem("user");
+            const userData = user ? JSON.parse(user) : {};
+            const username = userData.username;
+            const userRole = userData.role;
+            const clientId = userData.clientId;
+
+            try {
+                // Fetch fresh data based on form type
+                if (record?.selectedForm === 'rajeshbank') {
+                    freshRecord = await getRajeshBankById(record.uniqueId || record._id, username, userRole, clientId);
+                } else if (record?.selectedForm === 'rajeshhouse') {
+                    freshRecord = await getRajeshHouseById(record.uniqueId || record._id, username, userRole, clientId);
+                } else if (record?.selectedForm === 'rajeshflat') {
+                    freshRecord = await getRajeshFlatById(record.uniqueId || record._id, username, userRole, clientId);
+                } else if (record?.selectedForm === 'rajeshrowhouse') {
+                    freshRecord = await getRajeshRowHouseById(record.uniqueId || record._id, username, userRole, clientId);
+                }
+                console.log("✅ Fresh data fetched for DOCX generation");
+            } catch (fetchError) {
+                console.warn("⚠️ Could not fetch fresh data, using record from table:", fetchError.message);
+                // Fall back to the record from table if fetch fails
+            }
+
             // Determine which DOCX service to use based on selectedForm
-            if (record?.selectedForm === 'bomFlat') {
+            if (freshRecord?.selectedForm === 'bomFlat') {
                 const { generateRecordDOCX } = await import("../services/bomFlatPdf.js");
-                await generateRecordDOCX(record);
-            } else if (record?.selectedForm === 'rajeshbank') {
+                await generateRecordDOCX(freshRecord);
+            } else if (freshRecord?.selectedForm === 'rajeshbank') {
                 // Use Rajesh Bank DOCX service
                 const { generateRecordDOCX } = await import("../services/rajeshBankpdf.js");
-                await generateRecordDOCX(record);
-            } else if (record?.selectedForm === 'rajeshrowhouse') {
+                await generateRecordDOCX(freshRecord);
+            } else if (freshRecord?.selectedForm === 'rajeshrowhouse') {
                 // Use Row House DOCX service for rajeshrowhouse
                 const { generateRecordDOCX } = await import("../services/rowHousePdf.js");
-                await generateRecordDOCX(record);
-            } else if (record?.selectedForm === 'rajeshhouse') {
+                await generateRecordDOCX(freshRecord);
+            } else if (freshRecord?.selectedForm === 'rajeshhouse') {
                 // Use Rajesh House DOCX service for rajeshhouse
                 const { generateRecordDOCX } = await import("../services/rajeshHousePdf.js");
-                await generateRecordDOCX(record);
+                await generateRecordDOCX(freshRecord);
             } else {
                 // Default to UBI Shop for ubiShop, ubiApf, or undefined
                 const { generateRecordDOCX } = await import("../services/ubiShopPdf.js");
-                await generateRecordDOCX(record);
+                await generateRecordDOCX(freshRecord);
             }
 
             showSuccess("Word document downloaded successfully!");

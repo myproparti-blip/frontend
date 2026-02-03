@@ -101,7 +101,7 @@ const FormPage = ({ user, onLogin }) => {
             // Only update if component is still mounted
             if (!isMountedRef.current) return;
 
-            // Remove duplicates and merge with defaults
+            // Remove duplicates and merge with defaults (custom options appear first)
             const uniqueBanks = [...new Set([...(customBanks || []), ...defaultBanks])];
             const uniqueCities = [...new Set([...(customCities || []), ...defaultCities])];
             const uniqueDsas = [...new Set([...(customDsas || []), ...defaultDsaNames])];
@@ -131,19 +131,19 @@ const FormPage = ({ user, onLogin }) => {
         isMountedRef.current = true;
         loadingRef.current = false;
 
-        // Load immediately on mount - DISABLED to prevent initial API calls
-        // loadCustomOptions();
+        // Load immediately on mount to display custom options initially
+        loadCustomOptions();
 
         // Reload when browser tab becomes visible - memoized handler
         const handleVisibilityChange = () => {
             if (!document.hidden) {
-                // loadCustomOptions();
+                loadCustomOptions();
             }
         };
 
         // Reload when window gains focus - memoized handler
         const handleFocus = () => {
-            // loadCustomOptions();
+            loadCustomOptions();
         };
 
         document.addEventListener('visibilitychange', handleVisibilityChange);

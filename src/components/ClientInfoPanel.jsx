@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useState } from "react";
 import {
     FaBuilding,
     FaUser
@@ -29,8 +29,15 @@ const ClientInfoPanel = ({
     setDsa,
     engineerName,
     setEngineerName,
-    engineerNames = []
+    engineerNames = [],
+    customFields = [],
+    handleRemoveCustomField
 }) => {
+    const [bankInputMode, setBankInputMode] = useState(false);
+    const [cityInputMode, setCityInputMode] = useState(false);
+    const [dsaInputMode, setDsaInputMode] = useState(false);
+    const [engineerInputMode, setEngineerInputMode] = useState(false);
+
     return (
         <>
             {/* Client Information Section */}
@@ -93,7 +100,14 @@ const ClientInfoPanel = ({
                                     ? "bg-blue-500 text-white border border-blue-600 shadow-md hover:bg-blue-600"
                                     : "border border-neutral-300 bg-white text-neutral-900 hover:border-blue-400 hover:bg-blue-50"
                                     }`}
-                                onClick={() => setBankName(bank)}
+                                onClick={() => {
+                                    // Don't change if a custom value is currently selected
+                                    if (!banks.includes(bankName) && bankName) {
+                                        return; // Keep custom value, don't override
+                                    }
+                                    setBankName(bank);
+                                    setBankInputMode(false);
+                                }}
                                 disabled={!canEditField("bankName")}
                             >
                                 {bank}
@@ -101,13 +115,21 @@ const ClientInfoPanel = ({
                         </div>
                     ))}
                     <div className="relative">
-                        {!banks.includes(bankName) && bankName ? (
+                        {bankInputMode || (!banks.includes(bankName) && bankName) ? (
                             <Input
                                 type="text"
-                                placeholder="Name"
+                                placeholder="Enter custom bank name"
                                 name="customBankName"
                                 value={bankName}
                                 onChange={(e) => setBankName(e.target.value)}
+                                onBlur={(e) => {
+                                    // If input is empty when blurred, clear the mode
+                                    if (!e.target.value.trim()) {
+                                        setBankName("");
+                                        setBankInputMode(false);
+                                    }
+                                }}
+                                autoFocus
                                 className="h-8 text-xs rounded-lg border border-blue-600 bg-blue-500 text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 font-semibold placeholder-blue-100"
                                 disabled={!canEditField("bankName")}
                             />
@@ -115,7 +137,7 @@ const ClientInfoPanel = ({
                             <button
                                 type="button"
                                 className="h-8 w-full text-xs font-semibold rounded-lg border border-neutral-300 bg-white text-neutral-900 hover:border-blue-400 hover:bg-blue-50"
-                                onClick={() => setBankName("")}
+                                onClick={() => setBankInputMode(true)}
                                 disabled={!canEditField("bankName")}
                             >
                                 Other
@@ -137,7 +159,14 @@ const ClientInfoPanel = ({
                                     ? "bg-blue-500 text-white border border-blue-600 shadow-md hover:bg-blue-600"
                                     : "border border-neutral-300 bg-white text-neutral-900 hover:border-blue-400 hover:bg-blue-50"
                                     }`}
-                                onClick={() => setCity(c)}
+                                onClick={() => {
+                                    // Don't change if a custom value is currently selected
+                                    if (!cities.includes(city) && city) {
+                                        return; // Keep custom value, don't override
+                                    }
+                                    setCity(c);
+                                    setCityInputMode(false);
+                                }}
                                 disabled={!canEditField("city")}
                             >
                                 {c}
@@ -145,13 +174,21 @@ const ClientInfoPanel = ({
                         </div>
                     ))}
                     <div className="relative">
-                        {!cities.includes(city) && city ? (
+                        {cityInputMode || (!cities.includes(city) && city) ? (
                             <Input
                                 type="text"
-                                placeholder="Name"
+                                placeholder="Enter custom city name"
                                 name="customCity"
                                 value={city}
                                 onChange={(e) => setCity(e.target.value)}
+                                onBlur={(e) => {
+                                    // If input is empty when blurred, clear the mode
+                                    if (!e.target.value.trim()) {
+                                        setCity("");
+                                        setCityInputMode(false);
+                                    }
+                                }}
+                                autoFocus
                                 className="h-8 text-xs rounded-lg border border-blue-600 bg-blue-500 text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 font-semibold placeholder-blue-100"
                                 disabled={!canEditField("city")}
                             />
@@ -159,7 +196,7 @@ const ClientInfoPanel = ({
                             <button
                                 type="button"
                                 className="h-8 w-full text-xs font-semibold rounded-lg border border-neutral-300 bg-white text-neutral-900 hover:border-blue-400 hover:bg-blue-50"
-                                onClick={() => setCity("")}
+                                onClick={() => setCityInputMode(true)}
                                 disabled={!canEditField("city")}
                             >
                                 Other
@@ -181,7 +218,14 @@ const ClientInfoPanel = ({
                                     ? "bg-blue-500 text-white border border-blue-600 shadow-md hover:bg-blue-600"
                                     : "border border-neutral-300 bg-white text-neutral-900 hover:border-blue-400 hover:bg-blue-50"
                                     }`}
-                                onClick={() => setDsa(dsaName)}
+                                onClick={() => {
+                                    // Don't change if a custom value is currently selected
+                                    if (!dsaNames.includes(dsa) && dsa) {
+                                        return; // Keep custom value, don't override
+                                    }
+                                    setDsa(dsaName);
+                                    setDsaInputMode(false);
+                                }}
                                 disabled={!canEditField("dsa")}
                             >
                                 {dsaName}
@@ -189,13 +233,21 @@ const ClientInfoPanel = ({
                         </div>
                     ))}
                     <div className="relative">
-                        {!dsaNames.includes(dsa) && dsa ? (
+                        {dsaInputMode || (!dsaNames.includes(dsa) && dsa) ? (
                             <Input
                                 type="text"
-                                placeholder="Name"
+                                placeholder="Enter custom DSA name"
                                 name="customDsa"
                                 value={dsa}
                                 onChange={(e) => setDsa(e.target.value)}
+                                onBlur={(e) => {
+                                    // If input is empty when blurred, clear the mode
+                                    if (!e.target.value.trim()) {
+                                        setDsa("");
+                                        setDsaInputMode(false);
+                                    }
+                                }}
+                                autoFocus
                                 className="h-8 text-xs rounded-lg border border-blue-600 bg-blue-500 text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 font-semibold placeholder-blue-100"
                                 disabled={!canEditField("dsa")}
                             />
@@ -203,7 +255,7 @@ const ClientInfoPanel = ({
                             <button
                                 type="button"
                                 className="h-8 w-full text-xs font-semibold rounded-lg border border-neutral-300 bg-white text-neutral-900 hover:border-blue-400 hover:bg-blue-50"
-                                onClick={() => setDsa("")}
+                                onClick={() => setDsaInputMode(true)}
                                 disabled={!canEditField("dsa")}
                             >
                                 Other
@@ -225,7 +277,14 @@ const ClientInfoPanel = ({
                                     ? "bg-blue-500 text-white border border-blue-600 shadow-md hover:bg-blue-600"
                                     : "border border-neutral-300 bg-white text-neutral-900 hover:border-blue-400 hover:bg-blue-50"
                                     }`}
-                                onClick={() => setEngineerName(engineer)}
+                                onClick={() => {
+                                    // Don't change if a custom value is currently selected
+                                    if (!engineerNames.includes(engineerName) && engineerName) {
+                                        return; // Keep custom value, don't override
+                                    }
+                                    setEngineerName(engineer);
+                                    setEngineerInputMode(false);
+                                }}
                                 disabled={!canEditField("engineerName")}
                             >
                                 {engineer}
@@ -233,13 +292,21 @@ const ClientInfoPanel = ({
                         </div>
                     ))}
                     <div className="relative">
-                        {!engineerNames.includes(engineerName) && engineerName ? (
+                        {engineerInputMode || (!engineerNames.includes(engineerName) && engineerName) ? (
                             <Input
                                 type="text"
-                                placeholder="Name"
+                                placeholder="Enter custom engineer name"
                                 name="customEngineerName"
                                 value={engineerName}
                                 onChange={(e) => setEngineerName(e.target.value)}
+                                onBlur={(e) => {
+                                    // If input is empty when blurred, clear the mode
+                                    if (!e.target.value.trim()) {
+                                        setEngineerName("");
+                                        setEngineerInputMode(false);
+                                    }
+                                }}
+                                autoFocus
                                 className="h-8 text-xs rounded-lg border border-blue-600 bg-blue-500 text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 font-semibold placeholder-blue-100"
                                 disabled={!canEditField("engineerName")}
                             />
@@ -247,7 +314,7 @@ const ClientInfoPanel = ({
                             <button
                                 type="button"
                                 className="h-8 w-full text-xs font-semibold rounded-lg border border-neutral-300 bg-white text-neutral-900 hover:border-blue-400 hover:bg-blue-50"
-                                onClick={() => setEngineerName("")}
+                                onClick={() => setEngineerInputMode(true)}
                                 disabled={!canEditField("engineerName")}
                             >
                                 Other
@@ -312,6 +379,46 @@ const ClientInfoPanel = ({
                     </div>
                 )}
             </div>
+
+            {/* Display Custom Fields */}
+            {customFields.length > 0 && (
+                <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <div className="flex justify-between items-center mb-3">
+                        <h4 className="font-bold text-gray-900 flex items-center gap-2">
+                            Custom Fields
+                            <span className="bg-blue-500 text-white text-xs font-semibold px-2 py-0.5 rounded-full">
+                                {customFields.length}
+                            </span>
+                        </h4>
+                    </div>
+                    <div className="space-y-2">
+                        {customFields.map((field, index) => (
+                            <div
+                                key={index}
+                                className="flex justify-between items-start p-3 bg-white rounded-lg border border-blue-100 hover:border-blue-300 transition-colors"
+                            >
+                                <div className="flex-1 min-w-0">
+                                    <div className="flex items-baseline gap-2">
+                                        <span className="font-semibold text-sm text-gray-900 break-words">{field.name}</span>
+                                        <span className="text-gray-400">:</span>
+                                    </div>
+                                    <span className="text-gray-700 text-sm block mt-1 break-words">{field.value}</span>
+                                </div>
+                                {canEdit && handleRemoveCustomField && (
+                                    <button
+                                        type="button"
+                                        onClick={() => handleRemoveCustomField(index)}
+                                        title="Click to remove this field"
+                                        className="flex-shrink-0 ml-4 text-red-500 hover:text-red-700 hover:bg-red-50 font-semibold px-2 py-1 rounded transition-all"
+                                    >
+                                        ✕
+                                    </button>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
         </>
     );
 };

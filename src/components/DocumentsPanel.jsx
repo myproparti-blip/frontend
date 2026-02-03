@@ -17,6 +17,49 @@ import {
     Textarea
 } from "./ui";
 
+// Lazy Load Image Component with IntersectionObserver
+const LazyImage = ({ src, alt, className, title }) => {
+    const [imageSrc, setImageSrc] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const imgRef = useRef(null);
+
+    React.useEffect(() => {
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        setImageSrc(src);
+                        setIsLoading(false);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            { rootMargin: '50px' }
+        );
+
+        if (imgRef.current) {
+            observer.observe(imgRef.current);
+        }
+
+        return () => {
+            if (imgRef.current) {
+                observer.unobserve(imgRef.current);
+            }
+        };
+    }, [src]);
+
+    return (
+        <img
+            ref={imgRef}
+            src={imageSrc}
+            alt={alt}
+            title={title}
+            className={className}
+            loading="lazy"
+        />
+    );
+};
+
 const DocumentsPanel = ({
     formData,
     canEdit,
@@ -58,6 +101,23 @@ const DocumentsPanel = ({
         'Plumbing Area', 'Water Tank', 'Borewell / Sump', 'Flooring Detail', 'Wall Finish',
         'Ceiling Design', 'Window View', 'Door Finish', 'Security Area', 'Overall Property View'
     ], []);
+
+    // State for custom areas and other input
+    const [customAreas, setCustomAreas] = useState(() => {
+        // Initialize custom areas from formData if they exist
+        if (formData.customAreas && Array.isArray(formData.customAreas)) {
+            return formData.customAreas.reduce((acc, area) => {
+                if (area.customName) {
+                    acc[area.customName] = true;
+                }
+                return acc;
+            }, {});
+        }
+        return {};
+    });
+
+    const [otherAreaInput, setOtherAreaInput] = useState('');
+    const [showOtherInput, setShowOtherInput] = useState(false);
 
     // State for selected areas and their uploads
     const [selectedAreas, setSelectedAreas] = useState(() => {
@@ -114,6 +174,97 @@ const DocumentsPanel = ({
     });
 
     const areaFileRefs = useRef({});
+    const otherInputRef = useRef(null);
+
+    // Handle adding custom area
+    const handleAddCustomArea = useCallback(() => {
+        const trimmedInput = otherAreaInput.trim();
+        if (trimmedInput && !customAreas[trimmedInput] && !propertyAreas.includes(trimmedInput)) {
+            const newCustomAreas = {
+                ...customAreas,
+                [trimmedInput]: true
+            };
+            setCustomAreas(newCustomAreas);
+
+            // Update formData with custom areas
+            const customAreasArray = Object.keys(newCustomAreas).map(name => ({
+                areaName: name,
+                customName: name
+            }));
+            setFormData(prev => ({
+                ...prev,
+                customAreas: customAreasArray
+            }));
+
+            // Initialize uploads for this custom area
+            if (!areaUploads[trimmedInput]) {
+                setAreaUploads(prev => ({
+                    ...prev,
+                    [trimmedInput]: []
+                }));
+            }
+
+            // Select the area
+            setSelectedAreas(prev => ({
+                ...prev,
+                [trimmedInput]: true
+            }));
+
+            setOtherAreaInput('');
+            setShowOtherInput(false);
+        }
+    }, [otherAreaInput, customAreas, propertyAreas, areaUploads, setFormData]);
+
+    // Handle removing custom area
+    const handleRemoveCustomArea = useCallback((areaName) => {
+        const newCustomAreas = { ...customAreas };
+        delete newCustomAreas[areaName];
+        setCustomAreas(newCustomAreas);
+
+        // Update formData
+        const customAreasArray = Object.keys(newCustomAreas).map(name => ({
+            areaName: name,
+            customName: name
+        }));
+        setFormData(prev => ({
+            ...prev,
+            customAreas: customAreasArray
+        }));
+
+        // Remove from selected areas and uploads
+        const newSelectedAreas = { ...selectedAreas };
+        delete newSelectedAreas[areaName];
+        setSelectedAreas(newSelectedAreas);
+
+        const newAreaUploads = { ...areaUploads };
+        delete newAreaUploads[areaName];
+        setAreaUploads(newAreaUploads);
+    }, [customAreas, selectedAreas, areaUploads, setFormData]);
+
+    // Sync customAreas with formData
+    React.useEffect(() => {
+        if (formData.customAreas && Array.isArray(formData.customAreas) && formData.customAreas.length > 0) {
+            const newCustomAreas = formData.customAreas.reduce((acc, area) => {
+                if (area.customName) {
+                    acc[area.customName] = true;
+                }
+                return acc;
+            }, {});
+            if (JSON.stringify(newCustomAreas) !== JSON.stringify(customAreas)) {
+                setCustomAreas(newCustomAreas);
+                // Also ensure these areas are selected
+                setSelectedAreas(prev => {
+                    const updated = { ...prev };
+                    Object.keys(newCustomAreas).forEach(area => {
+                        if (!updated[area]) {
+                            updated[area] = true;
+                        }
+                    });
+                    return updated;
+                });
+            }
+        }
+    }, [formData]);
 
     // Sync formData.areaImages changes to areaUploads and selectedAreas
     React.useEffect(() => {
@@ -325,9 +476,10 @@ const DocumentsPanel = ({
                                     {bankImagePreview && (
                                         <Card className="relative w-32 h-32 border-2 border-dashed">
                                             <CardContent className="p-0 h-full">
-                                                <img
+                                                <LazyImage
                                                     src={bankImagePreview.preview}
                                                     alt="Bank Image Preview"
+                                                    title="Bank Image"
                                                     className="w-full h-full object-contain rounded"
                                                 />
                                                 <Button
@@ -390,9 +542,10 @@ const DocumentsPanel = ({
                                 {locationImagePreviews.length > 0 && (
                                     <Card className="relative w-32 h-32 border-2 border-dashed">
                                         <CardContent className="p-0 h-full">
-                                            <img
+                                            <LazyImage
                                                 src={locationImagePreviews[0].preview}
                                                 alt="Location Preview"
+                                                title="Location Image"
                                                 className="w-full h-full object-cover rounded"
                                             />
                                             <Button
@@ -499,9 +652,10 @@ const DocumentsPanel = ({
                                                 <CardContent className="p-0">
                                                     {doc.url ? (
                                                         <>
-                                                            <img
+                                                            <LazyImage
                                                                 src={doc.url}
                                                                 alt={doc.fileName}
+                                                                title={doc.fileName}
                                                                 className="w-full h-32 object-cover rounded-t-lg"
                                                             />
                                                             <div className="p-3 rounded-b-lg">
@@ -596,6 +750,127 @@ const DocumentsPanel = ({
                                         </button>
                                     </div>
                                 ))}
+
+                                {/* Custom Areas Display */}
+                                {Object.keys(customAreas).map((customArea) => (
+                                    <div key={`custom-${customArea}`} className="relative">
+                                        <input
+                                            type="file"
+                                            ref={(ref) => setAreaFileRef(customArea, ref)}
+                                            multiple
+                                            accept="image/*"
+                                            onChange={(e) => {
+                                                // Auto-select the area when files are chosen
+                                                if (!selectedAreas[customArea]) {
+                                                    setSelectedAreas(prev => ({
+                                                        ...prev,
+                                                        [customArea]: true
+                                                    }));
+                                                    if (!areaUploads[customArea]) {
+                                                        setAreaUploads(prev => ({
+                                                            ...prev,
+                                                            [customArea]: []
+                                                        }));
+                                                    }
+                                                }
+                                                // Upload the files
+                                                handleAreaImageUpload(e, customArea);
+                                            }}
+                                            style={{ display: 'none' }}
+                                            disabled={!canEdit}
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                // Open file picker directly
+                                                areaFileRefs.current[customArea]?.click();
+                                            }}
+                                            disabled={!canEdit}
+                                            className={`px-3 py-1 rounded-full text-sm font-medium transition-all flex items-center gap-1 ${selectedAreas[customArea]
+                                                ? 'bg-green-600 text-white border border-green-700 shadow-md'
+                                                : 'bg-gray-200 text-gray-700 border border-gray-300 hover:bg-gray-300'
+                                                } ${!canEdit ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+                                        >
+                                            {customArea}
+                                        </button>
+                                        {canEdit && (
+                                            <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                    e.preventDefault();
+                                                    e.stopPropagation();
+                                                    handleRemoveCustomArea(customArea);
+                                                }}
+                                                className="absolute -top-2 -right-2 w-5 h-5 rounded-full p-0 bg-red-500 hover:bg-red-600 text-white text-xs flex items-center justify-center"
+                                            >
+                                                ×
+                                            </button>
+                                        )}
+                                    </div>
+                                ))}
+
+                                {/* Other / Add Custom Area Button */}
+                                {!showOtherInput && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setShowOtherInput(true);
+                                            setTimeout(() => otherInputRef.current?.focus(), 0);
+                                        }}
+                                        disabled={!canEdit}
+                                        className={`px-3 py-1 rounded-full text-sm font-medium transition-all border-2 border-dashed ${canEdit ? 'bg-gray-100 text-gray-700 border-gray-400 hover:border-gray-500 cursor-pointer' : 'opacity-50 cursor-not-allowed'
+                                            }`}
+                                    >
+                                        + Other
+                                    </button>
+                                )}
+
+                                {/* Custom Area Input */}
+                                {showOtherInput && canEdit && (
+                                    <div className="flex gap-1 items-center">
+                                        <input
+                                            ref={otherInputRef}
+                                            type="text"
+                                            value={otherAreaInput}
+                                            onChange={(e) => setOtherAreaInput(e.target.value)}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    handleAddCustomArea();
+                                                } else if (e.key === 'Escape') {
+                                                    setShowOtherInput(false);
+                                                    setOtherAreaInput('');
+                                                }
+                                            }}
+                                            onBlur={() => {
+                                                if (!otherAreaInput.trim()) {
+                                                    setShowOtherInput(false);
+                                                }
+                                            }}
+                                            placeholder="Enter area name..."
+                                            className="px-3 py-1 rounded-full text-sm border border-gray-300 focus:border-orange-500 focus:ring-1 focus:ring-orange-300 outline-none"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={handleAddCustomArea}
+                                            disabled={!otherAreaInput.trim()}
+                                            className="px-2 py-1 rounded text-sm bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                                        >
+                                            Add
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setShowOtherInput(false);
+                                                setOtherAreaInput('');
+                                            }}
+                                            className="px-2 py-1 rounded text-sm bg-gray-400 text-white hover:bg-gray-500"
+                                        >
+                                            Cancel
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         </CardContent>
                     </Card>
@@ -629,9 +904,10 @@ const DocumentsPanel = ({
                                                                 return (
                                                                     <Card key={index} className="relative border border-gray-200 shadow-sm">
                                                                         <CardContent className="p-0">
-                                                                            <img
+                                                                            <LazyImage
                                                                                 src={imageSrc}
                                                                                 alt={fileName}
+                                                                                title={fileName}
                                                                                 className="w-full h-32 object-cover rounded-t-lg"
                                                                             />
                                                                             <div className="p-3 rounded-b-lg">
